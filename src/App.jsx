@@ -20,36 +20,63 @@ const LoginScreen = () => (
 
 const MainLayout = () => {
   const { role } = useAuth();
-  const [activeTab, setActiveTab] = useState('pos'); // Inicia en POS
+  const isAdmin = role === 'admin';
+  const [activeTab, setActiveTab] = useState('pos');
 
   return (
     <div className="min-h-screen bg-slate-200 flex flex-col">
-      <header className="bg-slate-900 text-white p-4 px-4 lg:px-8 flex justify-between items-center shadow-md">
-        <div className="flex items-center gap-3">
-          <Package className="w-6 h-6 text-blue-400" />
-          <h1 className="font-bold text-lg hidden sm:block">Zapatería La Elegancia</h1>
-          <span className="bg-blue-600/30 text-blue-300 border border-blue-500/50 text-xs px-2 py-0.5 rounded-full uppercase ml-2">{role}</span>
-        </div>
-        
-        <div className="flex bg-slate-800 rounded-lg p-1 overflow-x-auto">
-          <button onClick={() => setActiveTab('pos')} className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors ${activeTab === 'pos' ? 'bg-green-600 text-white' : 'text-slate-400 hover:text-white'}`}>POS y Ventas</button>
-          <button onClick={() => setActiveTab('list')} className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors ${activeTab === 'list' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'}`}>Bodega</button>
-          <button onClick={() => setActiveTab('form')} className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors ${activeTab === 'form' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}>Registrar</button>
-        </div>
+      <header className="bg-slate-900 text-white p-4 shadow-lg">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex items-center gap-3">
+            <Package className="w-8 h-8 text-blue-400" />
+            <div>
+              <h1 className="font-black text-xl leading-none">LA ELEGANCIA</h1>
+              <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest">Zapatería POS</span>
+            </div>
+          </div>
 
-        <button onClick={() => supabase.auth.signOut()} className="flex items-center gap-2 text-sm text-slate-400 hover:text-white">
-          <LogOut className="w-5 h-5" />
-        </button>
+          <nav className="flex flex-wrap justify-center bg-slate-800 rounded-2xl p-1.5 gap-1 border border-slate-700">
+            {/* Botones comunes */}
+            <TabButton active={activeTab === 'pos'} onClick={() => setActiveTab('pos')} label="Caja" color="bg-green-600" />
+            <TabButton active={activeTab === 'list'} onClick={() => setActiveTab('list')} label="Bodega" color="bg-blue-600" />
+            
+            {/* Botones exclusivos Admin */}
+            {isAdmin && (
+              <>
+                <div className="w-px h-6 bg-slate-600 mx-1 self-center hidden sm:block"></div>
+                <TabButton active={activeTab === 'form'} onClick={() => setActiveTab('form')} label="Registrar" color="bg-indigo-600" />
+                <TabButton active={activeTab === 'clients'} onClick={() => setActiveTab('clients')} label="Clientes" color="bg-purple-600" />
+                <TabButton active={activeTab === 'finance'} onClick={() => setActiveTab('finance')} label="Finanzas" color="bg-amber-600" />
+              </>
+            )}
+          </nav>
+
+          <button onClick={() => supabase.auth.signOut()} className="text-red-400 hover:text-red-300 transition-colors p-2">
+            <LogOut className="w-6 h-6" />
+          </button>
+        </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto p-4 lg:p-8">
-        {activeTab === 'form' && <InventoryForm />}
-        {activeTab === 'list' && <InventoryList />}
+      <main className="flex-1 p-4 lg:p-8 max-w-7xl mx-auto w-full">
         {activeTab === 'pos' && <PosSystem />}
+        {activeTab === 'list' && <InventoryList />}
+        {activeTab === 'form' && isAdmin && <InventoryForm />}
+        {activeTab === 'clients' && isAdmin && <CustomerManager />}
+        {/* Aquí irán los otros componentes de finanzas */}
       </main>
     </div>
   );
 };
+
+// Componente auxiliar para botones limpios
+const TabButton = ({ active, onClick, label, color }) => (
+  <button 
+    onClick={onClick} 
+    className={`px-4 py-2 rounded-xl text-xs font-black uppercase transition-all ${active ? `${color} text-white shadow-lg` : 'text-slate-400 hover:text-slate-200'}`}
+  >
+    {label}
+  </button>
+);
 
 export default function App() {
   return <AuthProvider><AppContent /></AuthProvider>;

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { useAuth } from '../context/AuthContext';
 import { Trash2, Edit, Package, X, Save, Filter, ChevronRight, Percent, Tag } from 'lucide-react';
 
 const MATERIALES_ESTANDAR = ['Piel', 'Sintético', 'Malla (Mesh)', 'Lona', 'Textil', 'Charol de Piel', 'Charol Sintético', 'Nobuck (Piel)', 'Gamuza', 'Carnaza', 'Neopreno', 'EVA/Inyectado'];
@@ -7,6 +8,10 @@ const AJUSTES_ESTANDAR = ['Agujeta', 'Contactel (Velcro)', 'Cierre', 'Agujeta y 
 const HORMA_ESTANDAR = ['Normal', 'Reducida', 'Amplia'];
 
 export default function InventoryList() {
+
+  const { role } = useAuth();
+  const isAdmin = role === 'admin';
+
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [totalGlobalPairs, setTotalGlobalPairs] = useState(0);
@@ -184,10 +189,13 @@ export default function InventoryList() {
                 </div>
               </div>
 
-              <div className="p-2 bg-slate-50 border-t flex justify-end gap-2">
-                <button onClick={() => startEdit(prod)} className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg"><Edit className="w-4 h-4" /></button>
-                <button onClick={() => handleDelete(prod)} className="p-2 text-slate-400 hover:text-red-500 rounded-lg"><Trash2 className="w-4 h-4" /></button>
-              </div>
+              {/* ACCIONES PRIVILEGIADAS: Solo el Admin puede ver y usar estos botones */}
+              {isAdmin && (
+                <div className="p-2 bg-slate-50 border-t flex justify-end gap-2">
+                  <button onClick={() => startEdit(prod)} className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg"><Edit className="w-4 h-4" /></button>
+                  <button onClick={() => handleDelete(prod)} className="p-2 text-slate-400 hover:text-red-500 rounded-lg"><Trash2 className="w-4 h-4" /></button>
+                </div>
+              )}
             </div>
           );
         })}
@@ -229,3 +237,4 @@ export default function InventoryList() {
     </div>
   );
 }
+
